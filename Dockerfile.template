@@ -237,7 +237,11 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 		--with-password-argon2 \
 		--with-pdo-sqlite=/usr \
 		--with-pear \
+	#{{if ver < 8.6}}
 		--with-pic \
+	#{{else}}
+		--enable-pic \
+	#{{fi}}
 		--with-readline \
 		--with-sodium=shared \
 		--with-sqlite3=/usr \
@@ -253,7 +257,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 		opcache \
 	; \
 	\
-	#{{when 8.5}}
+	#{{when 8.5, 8.6}}
 	\
 	docker-php-ext-enable \
 		sodium \
@@ -392,8 +396,13 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 #{{fi}}
 #{{if ver >= 7.4}}
 	docker-lib download "ext/redis" \
+	#{{if ver >= 8.6}}
+		"https://github.com/phpredis/phpredis/archive/a6ce1e60b3e81ce3b25174aa5aaefd5590dc64fd.tar.gz" \
+		"79288312706263ad0744391752fd9a62273d5a73c4e6e6a42ff2819e76363533" \
+	#{{else}}
 		"https://github.com/phpredis/phpredis/archive/refs/tags/6.3.0.tar.gz" \
 		"cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad" \
+	#{{fi}}
 		tar; \
 	docker-lib download "ext/timezonedb" \
 		"https://pecl.php.net/get/timezonedb-2026.1.tgz" \

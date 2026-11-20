@@ -54,11 +54,11 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 	--mount=type=cache,id=php-cache,target=/download \
     set -ex; \
 	docker-lib download /usr/src/php \
-		"https://www.php.net/distributions/php-8.5.12.tar.xz" \
-		"08bc2eba2a588654ade1357174aa646b761556c862dda0678345ee29ed481209"
+		"https://www.php.net/distributions/php-8.5.13.tar.xz" \
+		"607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f"
 
 ENV TZ=${TZ:-Asia/Shanghai}
-ENV PHP_VERSION=8.5.12
+ENV PHP_VERSION=8.5.13
 ENV PHP_INI_DIR=/usr/local/etc/php
 
 # Patch files must be copied after the dependency builds above: docker-lib's
@@ -261,7 +261,7 @@ LABEL org.opencontainers.image.licenses="MIT"
 ARG TZ
 
 ENV TZ=${TZ:-Asia/Shanghai}
-ENV PHP_VERSION=8.5.12
+ENV PHP_VERSION=8.5.13
 ENV PHP_INI_DIR=/usr/local/etc/php
 
 ENV PHPIZE_DEPS="autoconf file g++ gcc libc-dev make pkgconf re2c patch dpkg-dev dpkg"

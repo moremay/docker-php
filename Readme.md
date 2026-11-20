@@ -8,8 +8,9 @@ Build images for php-fpm.
 
 + alpine 3.24.4
 + php
-  + php 8.5.12 2026-10-21
-  + php 8.4.27 2026-10-21
+  + php 8.6.0 2026-11-19
+  + php 8.5.13 2026-11-19
+  + php 8.4.28 2026-11-19
   + php 7.4.33 php2shell 1.4 (e57e652)
   + php 5.6.40 php2shell 1.4 (e57e652)
   + php 5.4.45 php2shell 1.4 (e57e652)
@@ -28,18 +29,18 @@ Build images for php-fpm.
   + mcrypt &nbsp;&nbsp; php 5. php 7, 8: Alternatives: Sodium/OpenSSL
   + mysql &nbsp;&nbsp;&nbsp;&nbsp; php 5. php 7, 8: Alternatives: mysqli
   + odbc &nbsp;&nbsp;&nbsp;&nbsp; php 7, 8: unixODBC
-  + openssl &nbsp; php 5.4/5.6: 1.0.2u（源码编译到 `/usr/local/ssl1.0`）；php 7.4: 1.1.1w（源码编译到 `/usr/local/ssl1.1`）；php 8.4/8.5: Alpine 系统的 3.5.9（`libssl3`/`libcrypto3` 3.5.9-r1）。php < 8 的 php 二进制链接自编译库，Alpine 自带的 3.5.9 只供 curl 等系统组件使用
-  + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.23.0-r100）；php 8.4/8.5: openssl 3.5.9（官方 curl 8.23.0-r0）
+  + openssl &nbsp; php 5.4/5.6: 1.0.2u（源码编译到 `/usr/local/ssl1.0`）；php 7.4: 1.1.1w（源码编译到 `/usr/local/ssl1.1`）；php 8.4/8.5/8.6: Alpine 系统的 3.5.9（`libssl3`/`libcrypto3` 3.5.9-r1）。php < 8 的 php 二进制链接自编译库，Alpine 自带的 3.5.9 只供 curl 等系统组件使用
+  + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.23.0-r100）；php 8.4/8.5/8.6: openssl 3.5.9（官方 curl 8.23.0-r0）
   + sodium &nbsp;&nbsp; php 7, 8
 + composer
-  php 5.4/5.6: 2.2.30（版本与 sha256 固定）；php 7.4/8.4/8.5: 构建时下载 latest stable，目前 2.11.2（随上游变化）
+  php 5.4/5.6: 2.2.30（版本与 sha256 固定）；php 7.4/8.4/8.5/8.6: 构建时下载 latest stable，目前 2.11.2（随上游变化）
 + phpcs
 
 EOL 版本的补丁顺序为：先应用 `patches/php2shell` 中的 `php-<ver>-enhanced-universal.patch`，再按文件名顺序应用 `patches/backports/<ver>/*.patch`。backports 主要来自 [shivammathur/php-src-backports](https://github.com/shivammathur/php-src-backports)，仅选取与本镜像已启用扩展 / SAPI 相关的 CVE；补丁更新与检查流程见下文「补丁与维护」。EOL 版本不能替代上游安全支持，条件允许时应升级到受支持版本。
 
 ```shell
 ./build.sh <ver-dir-name> [options] [buildx options]
-  <ver-dir-name>  目录名，如 5.4、5.6、7.4、8.4、8.5
+  <ver-dir-name>  目录名，如 5.4、5.6、7.4、8.4、8.5、8.6
   -v, --ver TAG   镜像 tag，可带仓库前缀；默认使用目录名
   -p, --push      推送镜像
   -t, --test      运行 trivy 和 test.sh
@@ -74,7 +75,7 @@ git submodule update --init --recursive   # 首次克隆或子模块升级后
 | 脚本 | 作用 |
 |---|---|
 | `./sync-download.sh` | 预下载全部依赖到 `.download/` |
-| `./check-versions.sh` | trivy 扫描镜像 + 检查 PHP / Alpine 新版本 |
+| `./check-versions.sh` | trivy 扫描镜像 + 检查 PHP / Alpine / phpredis 新版本（phpredis pin commit 时会提示能否切回 tag） |
 | `./check-layers.sh <image> [-a]` | 列出镜像各层及大小 |
 | `./test.sh <image>` | 启动 FPM 容器做 HTTP / Composer / OpenSSL 冒烟测试 |
 
@@ -85,7 +86,7 @@ git submodule update --init --recursive   # 首次克隆或子模块升级后
 [PHPCompatibility ![PHPCompatibility Current Version](https://poser.pugx.org/phpcompatibility/php-compatibility/v)](https://github.com/PHPCompatibility/PHPCompatibility)
 [PHP CodeSniffer](https://github.com/squizlabs/PHP_CodeSniffer) installed coding standards
 
-`phpcs/phpcs.sh`使用目标目录或文件所在目录的 phpcs.xml，如果没有则使用phpcs目录的默认 phpcs.xml。默认 phpcs.xml 测试与php8.4的兼容性（忽略了mcrypt）。
+`phpcs/phpcs.sh`使用目标目录或文件所在目录的 phpcs.xml，如果没有则使用phpcs目录的默认 phpcs.xml。默认 phpcs.xml 测试与php8.6的兼容性（忽略了mcrypt）。
 
 命令行参数将覆盖 phpcs.xml 的设置。
 

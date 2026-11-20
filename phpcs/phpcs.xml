@@ -11,7 +11,7 @@
 
     <ini name="memory_limit" value="1024M"/>
 
-    <config name="testVersion" value="8.5"/>
+    <config name="testVersion" value="8.6"/>
 
     <arg name="extensions" value="php"/>
     <arg name="report-file" value="PHPCS-report.txt"/>
