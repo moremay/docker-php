@@ -14,8 +14,11 @@
 2. 改 `create-dockerfile.sh` 对应段的 `TMPL_php_ver`（url 由 `${TMPL_php_ver}` 插值，通常不用动）+ `TMPL_php_sha256`。
 3. `./create-dockerfile.sh` 重新生成；新增版本需先 `mkdir <ver>`。
 4. 配套改动：`Readme.md` 版本列表与说明、`phpcs/phpcs.xml` 的 `testVersion`（跟随最新版）、`.latest` 标记（全仓库**只能有一个**，迁移时删除旧的）、`.gitea/workflows/build-php-<ver>.yml`。
-5. **必须真实构建**，不能只改文件：`./build.sh <ver> -t`（trivy + `test.sh`；含 `.latest` 时额外打 `php:<major>` 标签）。
-6. 运行态抽查：`php -v`、`php -m`、`php-fpm -v`，并确认最新版镜像的 `php:<major>` 指向正确。
+5. 同步 phpcs 规则：`phpcs/vendor/` 不入库（`phpcs/vendor/.gitignore` 为 `*`），只有 `phpcs/composer.lock` 记录 PHPCompatibility 的 commit。若 lock 里的版本早于目标 PHP 发布，`testVersion` 只是声明、查不出该版本新问题，需刷新：
+   `docker run --rm -v "$PWD/phpcs:/phpcs" -w /phpcs moremay/php:8 composer update phpcompatibility/php-compatibility --with-dependencies`
+   然后用该版本专属语法实测嗅探生效（例：8.6 的 `finally` 中 `return` 应命中 `RemovedReturnFromFinally`）。
+6. **必须真实构建**，不能只改文件：`./build.sh <ver> -t`（trivy + `test.sh`；含 `.latest` 时额外打 `php:<major>` 标签）。
+7. 运行态抽查：`php -v`、`php -m`、`php-fpm -v`，并确认最新版镜像的 `php:<major>` 指向正确。
 
 ## 已知上游陷阱
 
