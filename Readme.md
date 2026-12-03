@@ -11,13 +11,15 @@ Build images for php-fpm.
   + php 8.6.0 2026-11-19
   + php 8.5.13 2026-11-19
   + php 8.4.28 2026-11-19
-  + php 7.4.33 php2shell 1.4 (e57e652)
-  + php 5.6.40 php2shell 1.4 (e57e652)
-  + php 5.4.45 php2shell 1.4 (e57e652)
+  + php 7.4.33 php2shell 1.4 (a71f1f0)
+  + php 5.6.40 php2shell 1.4 (a71f1f0)
+  + php 5.4.45 php2shell 1.4 (a71f1f0)
 + 安全补丁：
   + 5.4 / 5.6 / 7.4：php2shell 1.4 `enhanced-universal`
+  + 5.4 / 5.6 / 7.4：php2shell standalone EOL CVE 补丁（CVE-2026-126714/129496/128064/129289），见 `patches/php2shell/patches/` 与 5.4 的 `patches/php2shell-extra/`
   + 5.4 / 5.6 / 7.4：上游 CVE backports，见 `patches/backports/<ver>/`
-  + 全部版本：libxml2 2.13.9-r100（CVE-2026-86137～86144 backport），见 [alpine-apk](https://github.com/moremay/alpine-apk)
+  + 全部版本：libxml2 2.13.9-r5（Alpine 3.24-stable 官方包，已含 CVE-2026-0989/0990/0992/11979/1757 及 86137～86144 修复）
+    + 已知未修：CVE-2025-8732（`xmlcatalog` 解析不可信 SGML catalog 的递归，CVSS 4.0 1.9 LOW；Alpine r5 未 backport，镜像未安装 `xmlcatalog`/`xmllint`，暂接受）
   + 5.4 / 5.6：回移 CVE-2019-11043（FPM `path_info` 下溢 RCE）与 CVE-2026-109618/109619（bailout 状态损坏）；后者同时强制禁用 session upload progress 回调，与上游修复一致
   + 7.4：`048-fix-ghsa-4w77-75f9-2c8w.patch`（`php -S` content-type UAF）
   + 5.4 / 5.6：`030-fix-php2shell-upload-progress-crash-with-max-parts.patch`，修复 `max_multipart_body_parts` 与上传进度组合导致的崩溃
@@ -29,14 +31,14 @@ Build images for php-fpm.
   + mcrypt &nbsp;&nbsp; php 5. php 7, 8: Alternatives: Sodium/OpenSSL
   + mysql &nbsp;&nbsp;&nbsp;&nbsp; php 5. php 7, 8: Alternatives: mysqli
   + odbc &nbsp;&nbsp;&nbsp;&nbsp; php 7, 8: unixODBC
-  + openssl &nbsp; php 5.4/5.6: 1.0.2u（源码编译到 `/usr/local/ssl1.0`）；php 7.4: 1.1.1w（源码编译到 `/usr/local/ssl1.1`）；php 8.4/8.5/8.6: Alpine 系统的 3.5.9（`libssl3`/`libcrypto3` 3.5.9-r1）。php < 8 的 php 二进制链接自编译库，Alpine 自带的 3.5.9 只供 curl 等系统组件使用
-  + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.23.0-r100）；php 8.4/8.5/8.6: openssl 3.5.9（官方 curl 8.23.0-r0）
+  + openssl &nbsp; php 5.4/5.6: 1.0.2u（源码编译到 `/usr/local/ssl1.0`）；php 7.4: 1.1.1w（源码编译到 `/usr/local/ssl1.1`）；php 8.4/8.5/8.6: Alpine 系统的 3.5.10（`libssl3`/`libcrypto3` 3.5.10-r0）。php < 8 的 php 二进制链接自编译库，Alpine 自带的 3.5.10 只供 curl 等系统组件使用
+  + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.23.0-r100）；php 8.4/8.5/8.6: openssl 3.5.10（官方 curl 8.23.0-r0）
   + sodium &nbsp;&nbsp; php 7, 8
 + composer
   php 5.4/5.6: 2.2.30（版本与 sha256 固定）；php 7.4/8.4/8.5/8.6: 构建时下载 latest stable，目前 2.11.2（随上游变化）
 + phpcs
 
-EOL 版本的补丁顺序为：先应用 `patches/php2shell` 中的 `php-<ver>-enhanced-universal.patch`，再按文件名顺序应用 `patches/backports/<ver>/*.patch`。backports 主要来自 [shivammathur/php-src-backports](https://github.com/shivammathur/php-src-backports)，仅选取与本镜像已启用扩展 / SAPI 相关的 CVE；补丁更新与检查流程见下文「补丁与维护」。EOL 版本不能替代上游安全支持，条件允许时应升级到受支持版本。
+EOL 版本的补丁顺序为：先应用 `patches/php2shell` 中的 `php-<ver>-enhanced-universal.patch`，再按文件名顺序应用 `patches/backports/<ver>/*.patch`，最后应用 `php2shell-extra/` 中的 standalone CVE 补丁（5.4 的 CVE-2026-129289 为本地适配版）。standalone 的 CVE-2026-128064 会修改 `http_fopen_wrapper.c`，必须放在 backports 的 `024-...fulluri-crlf-injection` 之后，否则上下文冲突。backports 主要来自 [shivammathur/php-src-backports](https://github.com/shivammathur/php-src-backports)，仅选取与本镜像已启用扩展 / SAPI 相关的 CVE；补丁更新与检查流程见下文「补丁与维护」。EOL 版本不能替代上游安全支持，条件允许时应升级到受支持版本。
 
 ```shell
 ./build.sh <ver-dir-name> [options] [buildx options]
@@ -52,7 +54,7 @@ EOL 版本的补丁顺序为：先应用 `patches/php2shell` 中的 `php-<ver>-e
 
 ## 补丁与维护
 
-`patches/php2shell` 子模块固定在上游 `v1.4-enhanced-45`（`e57e652`）；`patches/backports/.upstream-tips` 记录每个 EOL 版本已检查到的上游 backports tip（`<版本> <SHA> <检查日期>`）。
+`patches/php2shell` 子模块固定在上游 `v1.4-enhanced-52`（`a71f1f0`）；`patches/backports/.upstream-tips` 记录每个 EOL 版本已检查到的上游 backports tip（`<版本> <SHA> <检查日期>`）。
 
 ```shell
 git submodule update --init --recursive   # 首次克隆或子模块升级后
