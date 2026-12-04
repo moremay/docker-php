@@ -2,7 +2,7 @@
 ARG mirrors=
 ARG TZ=
 
-FROM alpine:3.24 AS builder
+FROM alpine:3.25 AS builder
 
 ARG mirrors
 ARG TZ
@@ -18,27 +18,18 @@ RUN echo 'https://dl-cdn.alpinelinux.org/alpine/edge/main' >> /etc/apk/repositor
 	fi; \
 	echo '/usr/src/repo/' >> /etc/apk/repositories
 
-# libxml2: 使用 Alpine 官方包（3.24-stable r5 已含 CVE-2026-0989/0990/0992/11979/1757 等修复）
-ENV VER_LIBXML2=2.13.9-r5
 
 ENV VER_WOLFSSL=5.9.4-r100
 ENV VER_CURL=8.23.0-r100
 
-# zlib: alpine:3.24 基础镜像仍带 1.3.2-r1，只有显式 pin 才会升级到 1.4-r0
-# busybox: 基础镜像 3.24.4 带 1.37.0-r31；CVE-2026-140044 需 edge 的 1.38.0-r9
-# musl: CVE-2026-107891 需 1.2.6-r6+，stable 仍停 r3，显式 pin edge 的 r7
-# openssl: CVE-2026-107494/124709 等需 3.5.10-r0（stable/edge 均已更新）
-# curl: ver<8 用 wolfssl 后端，ver>=8 用 openssl（官方包）
+# check-apk.sh 结论：musl/musl-utils/zlib/libcrypto3/libssl3/busybox/libxml2 在 3.25 基础镜像中已是
+# stable 最新版（或基础镜像未装、apk add 会取 stable 最新版），无需 pin。
+# 本地仓库的 wolfssl/curl 是 5.9.4-r100 / 8.23.0-r100：
+#   ver<8 显式 pin 本地包；ver>=8 固定官方 curl 8.23.0-r0，避免 apk 选到本地 wolfssl 版 curl。
 # 注意：不要在这些续行参数中间插注释，注释会截断 apk add 命令（后续参数变成赋值语句，且不报错）
 RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
     apk add --allow-untrusted --cache-dir /apk-cache \
-	musl=~1.2.6-r7 \
-	musl-utils=~1.2.6-r7 \
-	zlib=~1.4-r0 \
-	libxml2=${VER_LIBXML2} \
-	libcrypto3=~3.5.10-r0 \
-	libssl3=~3.5.10-r0 \
-	busybox=~1.38.0-r9 \
+	libxml2 \
 	wolfssl=${VER_WOLFSSL} \
 	curl=${VER_CURL} \
 	;
@@ -116,7 +107,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
     set -eux; \
 	. docker-lib php-init \
 		curl-dev=${VER_CURL} \
-		libxml2-dev=${VER_LIBXML2} \
+		libxml2-dev \
 		readline-dev \
 		sqlite-dev \
 	; \
@@ -228,7 +219,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 		libmcrypt-dev \
 		libpng-dev \
 		libvpx-dev=~1.17.0-r0 \
-		libxml2-dev=${VER_LIBXML2} \
+		libxml2-dev \
 		libxpm-dev \
 		libxslt-dev \
 		postgresql18-dev \

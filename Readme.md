@@ -6,7 +6,7 @@ Thank [docker-library/php](https://github.com/docker-library/php) [Alpine](https
 
 Build images for php-fpm.
 
-+ alpine 3.24.4
++ alpine 3.25.0
 + php
   + php 8.6.0 2026-11-19
   + php 8.5.13 2026-11-19
@@ -18,7 +18,7 @@ Build images for php-fpm.
   + 5.4 / 5.6 / 7.4：php2shell 1.4 `enhanced-universal`
   + 5.4 / 5.6 / 7.4：php2shell standalone EOL CVE 补丁（CVE-2026-126714/129496/128064/129289），见 `patches/php2shell/patches/` 与 5.4 的 `patches/php2shell-extra/`
   + 5.4 / 5.6 / 7.4：上游 CVE backports，见 `patches/backports/<ver>/`
-  + 全部版本：libxml2 2.13.9-r5（Alpine 3.24-stable 官方包，已含 CVE-2026-0989/0990/0992/11979/1757 及 86137～86144 修复）
+  + 全部版本：libxml2 2.13.9-r5（Alpine 3.25-stable 官方包，已含 CVE-2026-0989/0990/0992/11979/1757 及 86137～86144 修复）
     + 已知未修：CVE-2025-8732（`xmlcatalog` 解析不可信 SGML catalog 的递归，CVSS 4.0 1.9 LOW；Alpine r5 未 backport，镜像未安装 `xmlcatalog`/`xmllint`，暂接受）
   + 5.4 / 5.6：回移 CVE-2019-11043（FPM `path_info` 下溢 RCE）与 CVE-2026-109618/109619（bailout 状态损坏）；后者同时强制禁用 session upload progress 回调，与上游修复一致
   + 7.4：`048-fix-ghsa-4w77-75f9-2c8w.patch`（`php -S` content-type UAF）
@@ -81,7 +81,7 @@ git submodule update --init --recursive   # 首次克隆或子模块升级后
 | `./check-layers.sh <image> [-a]` | 列出镜像各层及大小 |
 | `./test.sh <image>` | 启动 FPM 容器做 HTTP / Composer / OpenSSL 冒烟测试 |
 
-构建用的 apk 包在 Dockerfile 中按版本固定（`musl-utils`、`zlib`、`libxml2`、PHP 5/7 的 `curl`/`wolfssl` 等），alpine 仓库变动时构建会直接失败而不是静默升级。
+构建用的 apk 包只在 `apk/check-apk.sh` 判断需要时固定：目前是 PHP 5/7 的本地 `curl`/`wolfssl`，以及 8.x 固定官方 `curl 8.23.0-r0` 以免选中本地 wolfssl 版；基础镜像已带或 `apk add` 会取 stable 最新版的包不再 pin。
 
 ## PHPCompatibility
 
