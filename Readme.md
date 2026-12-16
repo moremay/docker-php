@@ -18,8 +18,7 @@ Build images for php-fpm.
   + 5.4 / 5.6 / 7.4：php2shell 1.4 `enhanced-universal`
   + 5.4 / 5.6 / 7.4：php2shell standalone EOL CVE 补丁（CVE-2026-126714/129496/128064/129289），见 `patches/php2shell/patches/` 与 5.4 的 `patches/php2shell-extra/`
   + 5.4 / 5.6 / 7.4：上游 CVE backports，见 `patches/backports/<ver>/`
-  + 全部版本：libxml2 2.13.9-r5（Alpine 3.25-stable 官方包，已含 CVE-2026-0989/0990/0992/11979/1757 及 86137～86144 修复）
-    + 已知未修：CVE-2025-8732（`xmlcatalog` 解析不可信 SGML catalog 的递归，CVSS 4.0 1.9 LOW；Alpine r5 未 backport，镜像未安装 `xmlcatalog`/`xmllint`，暂接受）
+  + 全部版本：libxml2 2.15.4-r0（固定 edge；已含 CVE-2025-8732 及 CVE-2026-0989/0990/0992/11979/1757、86137～86144 修复）
   + 5.4 / 5.6：回移 CVE-2019-11043（FPM `path_info` 下溢 RCE）与 CVE-2026-109618/109619（bailout 状态损坏）；后者同时强制禁用 session upload progress 回调，与上游修复一致
   + 7.4：`048-fix-ghsa-4w77-75f9-2c8w.patch`（`php -S` content-type UAF）
   + 5.4 / 5.6：`030-fix-php2shell-upload-progress-crash-with-max-parts.patch`，修复 `max_multipart_body_parts` 与上传进度组合导致的崩溃
@@ -32,7 +31,8 @@ Build images for php-fpm.
   + mysql &nbsp;&nbsp;&nbsp;&nbsp; php 5. php 7, 8: Alternatives: mysqli
   + odbc &nbsp;&nbsp;&nbsp;&nbsp; php 7, 8: unixODBC
   + openssl &nbsp; php 5.4/5.6: 1.0.2u（源码编译到 `/usr/local/ssl1.0`）；php 7.4: 1.1.1w（源码编译到 `/usr/local/ssl1.1`）；php 8.4/8.5/8.6: Alpine 系统的 3.5.10（`libssl3`/`libcrypto3` 3.5.10-r0）。php < 8 的 php 二进制链接自编译库，Alpine 自带的 3.5.10 只供 curl 等系统组件使用
-  + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.23.0-r100）；php 8.4/8.5/8.6: openssl 3.5.10（官方 curl 8.23.0-r0）
+  + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.24.0-r100）；php 8.4/8.5/8.6: openssl 3.5.10（官方 curl 8.24.0-r0）
+  + libxslt &nbsp; 固定 edge 的 1.1.45-r0（修复 CVE-2025-7424/9714/11731；stable 仍为 1.1.43-r4）
   + sodium &nbsp;&nbsp; php 7, 8
 + composer
   php 5.4/5.6: 2.2.30（版本与 sha256 固定）；php 7.4/8.4/8.5/8.6: 构建时下载 latest stable，目前 2.11.2（随上游变化）
@@ -81,7 +81,7 @@ git submodule update --init --recursive   # 首次克隆或子模块升级后
 | `./check-layers.sh <image> [-a]` | 列出镜像各层及大小 |
 | `./test.sh <image>` | 启动 FPM 容器做 HTTP / Composer / OpenSSL 冒烟测试 |
 
-构建用的 apk 包只在 `apk/check-apk.sh` 判断需要时固定：目前是 PHP 5/7 的本地 `curl`/`wolfssl`，以及 8.x 固定官方 `curl 8.23.0-r0` 以免选中本地 wolfssl 版；基础镜像已带或 `apk add` 会取 stable 最新版的包不再 pin。
+构建用的 apk 包只在 `apk/check-apk.sh` 判断需要时固定：目前是 PHP 5/7 的本地 `curl`/`wolfssl`，8.x 固定官方 `curl 8.24.0-r0` 以免选中本地 wolfssl 版，以及 `libxslt 1.1.45-r0`、`libxml2 2.15.4-r0`（stable 仍为有漏洞的 libxslt 1.1.43-r4；libxslt 1.1.45 依赖 libxml2 2.15）；基础镜像已带或 `apk add` 会取 stable 最新版的包不再 pin。
 
 ## PHPCompatibility
 

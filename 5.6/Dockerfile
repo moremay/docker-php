@@ -20,22 +20,26 @@ RUN echo 'https://dl-cdn.alpinelinux.org/alpine/edge/main' >> /etc/apk/repositor
 
 
 ENV VER_WOLFSSL=5.9.4-r100
-ENV VER_CURL=8.23.0-r100
+ENV VER_CURL=8.24.0-r100
 
-# check-apk.sh 结论：musl/musl-utils/zlib/libcrypto3/libssl3/busybox/libxml2 在 3.25 基础镜像中已是
+# check-apk.sh 结论：musl/musl-utils/zlib/libcrypto3/libssl3/busybox 在 3.25 基础镜像中已是
 # stable 最新版（或基础镜像未装、apk add 会取 stable 最新版），无需 pin。
-# 本地仓库的 wolfssl/curl 是 5.9.4-r100 / 8.23.0-r100：
-#   ver<8 显式 pin 本地包；ver>=8 固定官方 curl 8.23.0-r0，避免 apk 选到本地 wolfssl 版 curl。
+# libxml2：stable 2.13.9-r5 未修 CVE-2025-8732，固定到 edge 的 2.15.4-r0。
+# libxslt：stable 1.1.43-r4 有 CVE-2025-7424 等，固定到 edge 的 1.1.45-r0；
+#   1.1.45 依赖 libxml2 2.15 的 so:libxml2.so.16，因此两者同时从 edge 固定。
+# 本地仓库的 wolfssl/curl 是 5.9.4-r100 / 8.24.0-r100：
+#   ver<8 显式 pin 本地包；ver>=8 固定官方 curl 8.24.0-r0，避免 apk 选到本地 wolfssl 版 curl。
 # 注意：不要在这些续行参数中间插注释，注释会截断 apk add 命令（后续参数变成赋值语句，且不报错）
 RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
     apk add --allow-untrusted --cache-dir /apk-cache \
-	libxml2 \
+	libxml2=~2.15.4-r0 \
+	libxslt=~1.1.45-r0 \
 	wolfssl=${VER_WOLFSSL} \
 	curl=${VER_CURL} \
 	;
 
 ENV PHPIZE_DEPS="autoconf file g++ gcc libc-dev make pkgconf re2c patch"
-ENV PHP_CFLAGS="-std=gnu11 -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -Wno-discarded-qualifiers -Wno-incompatible-pointer-types -Wno-compare-distinct-pointer-types -Wno-implicit-int -Wno-implicit-function-declaration"
+ENV PHP_CFLAGS="-std=gnu11 -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -Wno-discarded-qualifiers -Wno-incompatible-pointer-types -Wno-compare-distinct-pointer-types -Wno-implicit-int -Wno-implicit-function-declaration -DATTRIBUTE_UNUSED="
 ENV PHP_CPPFLAGS="$PHP_CFLAGS"
 ENV PHP_LDFLAGS="-Wl,-O1 -pie"
 
@@ -107,7 +111,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
     set -eux; \
 	. docker-lib php-init \
 		curl-dev=${VER_CURL} \
-		libxml2-dev \
+		libxml2-dev=~2.15.4-r0 \
 		readline-dev \
 		sqlite-dev \
 	; \
@@ -219,9 +223,9 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 		libmcrypt-dev \
 		libpng-dev \
 		libvpx-dev=~1.17.0-r0 \
-		libxml2-dev \
+		libxml2-dev=~2.15.4-r0 \
 		libxpm-dev \
-		libxslt-dev \
+		libxslt-dev=~1.1.45-r0 \
 		postgresql18-dev \
 	; \
 	\
@@ -307,7 +311,7 @@ ENV PHP_VERSION=5.6.40
 ENV PHP_INI_DIR=/usr/local/etc/php
 
 ENV PHPIZE_DEPS="autoconf file g++ gcc libc-dev make pkgconf re2c patch"
-ENV PHP_CFLAGS="-std=gnu11 -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -Wno-discarded-qualifiers -Wno-incompatible-pointer-types -Wno-compare-distinct-pointer-types -Wno-implicit-int -Wno-implicit-function-declaration"
+ENV PHP_CFLAGS="-std=gnu11 -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -Wno-discarded-qualifiers -Wno-incompatible-pointer-types -Wno-compare-distinct-pointer-types -Wno-implicit-int -Wno-implicit-function-declaration -DATTRIBUTE_UNUSED="
 ENV PHP_CPPFLAGS="$PHP_CFLAGS"
 ENV PHP_LDFLAGS="-Wl,-O1 -pie"
 

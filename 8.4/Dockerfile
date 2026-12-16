@@ -19,15 +19,19 @@ RUN echo 'https://dl-cdn.alpinelinux.org/alpine/edge/main' >> /etc/apk/repositor
 	echo '/usr/src/repo/' >> /etc/apk/repositories
 
 
-# check-apk.sh 结论：musl/musl-utils/zlib/libcrypto3/libssl3/busybox/libxml2 在 3.25 基础镜像中已是
+# check-apk.sh 结论：musl/musl-utils/zlib/libcrypto3/libssl3/busybox 在 3.25 基础镜像中已是
 # stable 最新版（或基础镜像未装、apk add 会取 stable 最新版），无需 pin。
-# 本地仓库的 wolfssl/curl 是 5.9.4-r100 / 8.23.0-r100：
-#   ver<8 显式 pin 本地包；ver>=8 固定官方 curl 8.23.0-r0，避免 apk 选到本地 wolfssl 版 curl。
+# libxml2：stable 2.13.9-r5 未修 CVE-2025-8732，固定到 edge 的 2.15.4-r0。
+# libxslt：stable 1.1.43-r4 有 CVE-2025-7424 等，固定到 edge 的 1.1.45-r0；
+#   1.1.45 依赖 libxml2 2.15 的 so:libxml2.so.16，因此两者同时从 edge 固定。
+# 本地仓库的 wolfssl/curl 是 5.9.4-r100 / 8.24.0-r100：
+#   ver<8 显式 pin 本地包；ver>=8 固定官方 curl 8.24.0-r0，避免 apk 选到本地 wolfssl 版 curl。
 # 注意：不要在这些续行参数中间插注释，注释会截断 apk add 命令（后续参数变成赋值语句，且不报错）
 RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
     apk add --allow-untrusted --cache-dir /apk-cache \
-	libxml2 \
-	curl=~8.23.0-r0 \
+	libxml2=~2.15.4-r0 \
+	libxslt=~1.1.45-r0 \
+	curl=~8.24.0-r0 \
 	;
 
 ENV PHPIZE_DEPS="autoconf file g++ gcc libc-dev make pkgconf re2c patch dpkg-dev dpkg"
@@ -66,7 +70,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 		argon2-dev \
 		coreutils \
 		libsodium-dev \
-		libxml2-dev \
+		libxml2-dev=~2.15.4-r0 \
 		linux-headers \
 		oniguruma-dev \
 		openssl-dev \
@@ -193,7 +197,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
 		libpng-dev \
 		libwebp-dev \
 		libxpm-dev \
-		libxslt-dev \
+		libxslt-dev=~1.1.45-r0 \
 		libzip-dev \
 		linux-headers \
 		postgresql18-dev \
