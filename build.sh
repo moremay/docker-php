@@ -60,6 +60,20 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+docker_login() {
+  if [ -n "${DOCKER_USERNAME:-}" ] && [ -n "${DOCKER_PASSWORD:-}" ]; then
+    echo ">>> docker login (${DOCKER_USERNAME})"
+    printf '%s' "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  elif [ -x "$BIN_DIR/login.sh" ]; then
+    echo ">>> docker login (login.sh)"
+    "$BIN_DIR/login.sh"
+  fi
+}
+
+if [ -n "$PUSH" ]; then
+  docker_login
+fi
+
 if [ "$IMAGE_TAG" != "${IMAGE_TAG%:*}" ]; then
   IMAGE_REPO="${IMAGE_TAG%:*}"
   IMAGE_TAG="${IMAGE_TAG##*:}"
@@ -96,9 +110,6 @@ export BUILDX_BUILDER=provenance-builder
     docker buildx create --name $BUILDX_BUILDER --use
   fi
 
-  if [ -n "$PUSH" ]; then
-    docker buildx build . --provenance=mode=max --sbom=true --push $images "${params[@]}"
-  fi
   docker buildx build . --load $images "${params[@]}"
 ) 2>&1 | tee build-$IMAGE_TAG.log
 
@@ -110,6 +121,23 @@ if [ -n "$TEST_WEB" ]; then
   "$BIN_DIR/test.sh" $default_image | tee -a $log
   if [[ $IMAGE_TAG != cs ]]; then
     grep -q 'https ok' $log || exit 1
+  fi
+fi
+
+if [ -n "$PUSH" ]; then
+  # 重新登录：构建耗时较长，宿主环境的 ~/.docker/config.json 可能在期间被改写而丢失 auths
+  docker_login
+  echo ">>> docker push ${default_image}"
+  (
+    export BUILDX_BUILDER=provenance-builder
+    docker buildx use "$BUILDX_BUILDER" >/dev/null 2>&1 || :
+    docker buildx build . --provenance=mode=max --sbom=true --push $images "${params[@]}"
+  ) 2>&1 | tee -a build-$IMAGE_TAG.log
+
+  hub_readme="${DOCKERHUB_README:-$BIN_DIR/DockerHub.md}"
+  if [[ "$IMAGE_REPO" == */* ]] && [ -f "$hub_readme" ]; then
+    update_log="update-dockerhub-$IMAGE_TAG.log"
+    "$BIN_DIR/update-dockerhub-readme.sh" "$IMAGE_REPO" "$hub_readme" 2>&1 | tee -a "$update_log"
   fi
 fi
 

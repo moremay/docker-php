@@ -50,6 +50,8 @@ EOL 版本的补丁顺序为：先应用 `patches/php2shell` 中的 `php-<ver>-e
   -c, --clear     清理 buildx 缓存
 ```
 
+`-t -p` 同时使用时先完成构建与 trivy / `test.sh` 测试，全部通过后才推送；若设置了环境变量 `DOCKER_USERNAME` / `DOCKER_PASSWORD`，`-p` 会自动执行 `docker login`（否则若存在可执行的 `login.sh` 会自动执行它），推送成功后调用 `./update-dockerhub-readme.sh` 用 **`DockerHub.md`**（Docker Hub 页面专用版本，不是仓库 `Readme.md`）更新 Docker Hub 仓库页面介绍（API：`/v2/users/login` + PATCH `full_description`）。可用 `DOCKERHUB_README` 指定其它文件。本地直接运行 `./build.sh <ver> -t -p` 与 CI 行为一致；CI workflow 已按此配置：`ENABLED_PUSH=yes` 时执行 `./build.sh <ver> -t -p`，认证信息来自 `secrets.USER` / `secrets.PASS`。
+
 首次克隆后需先生成固定版本的 apk 包，否则镜像构建会在 `COPY apk/x86_64` 处失败：`git submodule update --init --recursive && (cd apk && ./build-apk.sh)`。
 
 ## 补丁与维护
@@ -80,6 +82,7 @@ git submodule update --init --recursive   # 首次克隆或子模块升级后
 | `./check-versions.sh` | trivy 扫描镜像 + 检查 PHP / Alpine / phpredis 新版本（phpredis pin commit 时会提示能否切回 tag） |
 | `./check-layers.sh <image> [-a]` | 列出镜像各层及大小 |
 | `./test.sh <image>` | 启动 FPM 容器做 HTTP / Composer / OpenSSL 冒烟测试 |
+| `./update-dockerhub-readme.sh <namespace/repo> [DockerHub.md]` | 用 `DockerHub.md` 更新 Docker Hub 仓库页面介绍（需 `DOCKER_USERNAME` / `DOCKER_PASSWORD`，或已 `docker login`） |
 
 构建用的 apk 包只在 `apk/check-apk.sh` 判断需要时固定：目前是 PHP 5/7 的本地 `curl`/`wolfssl`，8.x 固定官方 `curl 8.24.0-r0` 以免选中本地 wolfssl 版，以及 `libxslt 1.1.45-r0`、`libxml2 2.15.4-r0`（stable 仍为有漏洞的 libxslt 1.1.43-r4；libxslt 1.1.45 依赖 libxml2 2.15）；基础镜像已带或 `apk add` 会取 stable 最新版的包不再 pin。
 
