@@ -16,19 +16,17 @@ if [[ -z "$repo" || "$repo" != */* || ! -f "$readme" ]]; then
 fi
 
 export DOCKERHUB_REPO="$repo" DOCKERHUB_README="$readme" DOCKERHUB_API="${DOCKERHUB_API:-https://hub.docker.com}"
+export DOCKERHUB_LOGIN_SH="$(dirname "$(realpath "${BASH_SOURCE[0]}")")/login.sh"
 python3 - <<'PY'
 import base64
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 
-def creds():
-    u = os.environ.get("DOCKER_USERNAME")
-    p = os.environ.get("DOCKER_PASSWORD")
-    if u and p:
-        return u, p
+def read_creds():
     cfg_dir = os.environ.get("DOCKER_CONFIG", os.path.expanduser("~/.docker"))
     cfg_path = os.path.join(cfg_dir, "config.json")
     try:
@@ -45,6 +43,23 @@ def creds():
                 return tuple(decoded.split(":", 1))
             except Exception:
                 break
+    return None, None
+
+def creds():
+    u = os.environ.get("DOCKER_USERNAME")
+    p = os.environ.get("DOCKER_PASSWORD")
+    if u and p:
+        return u, p
+    u, p = read_creds()
+    if u and p:
+        return u, p
+    # push 后宿主 ~/.docker/config.json 可能被外部改写而丢失 auths，重新执行本地 login.sh
+    login_sh = os.environ.get("DOCKERHUB_LOGIN_SH", "")
+    if login_sh and os.path.isfile(login_sh) and os.access(login_sh, os.X_OK):
+        r = subprocess.run([login_sh], capture_output=True, text=True)
+        if r.returncode == 0:
+            return read_creds()
+        print("login.sh failed: " + r.stderr.strip(), file=sys.stderr)
     return None, None
 
 username, password = creds()

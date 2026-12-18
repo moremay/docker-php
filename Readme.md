@@ -33,6 +33,7 @@ Build images for php-fpm.
   + openssl &nbsp; php 5.4/5.6: 1.0.2u（源码编译到 `/usr/local/ssl1.0`）；php 7.4: 1.1.1w（源码编译到 `/usr/local/ssl1.1`）；php 8.4/8.5/8.6: Alpine 系统的 3.5.10（`libssl3`/`libcrypto3` 3.5.10-r0）。php < 8 的 php 二进制链接自编译库，Alpine 自带的 3.5.10 只供 curl 等系统组件使用
   + curl 后端 &nbsp; php 5.4/5.6/7.4: wolfssl 5.9.4（本地仓库的 curl 8.24.0-r100）；php 8.4/8.5/8.6: openssl 3.5.10（官方 curl 8.24.0-r0）
   + libxslt &nbsp; 固定 edge 的 1.1.45-r0（修复 CVE-2025-7424/9714/11731；stable 仍为 1.1.43-r4）
+  + 全部版本：busybox &nbsp; 1.38.0-r13（修复 CVE-2026-38753、CVE-2025-60876、CVE-2026-124747、CVE-2026-38755）
   + sodium &nbsp;&nbsp; php 7, 8
 + composer
   php 5.4/5.6: 2.2.30（版本与 sha256 固定）；php 7.4/8.4/8.5/8.6: 构建时下载 latest stable，目前 2.11.2（随上游变化）

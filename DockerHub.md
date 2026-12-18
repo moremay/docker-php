@@ -22,7 +22,7 @@ Build: 修复 curl/libxslt/libxml2/busybox 漏洞
   + 5.4 / 5.6 / 7.4：上游 CVE backports，见 `patches/backports/<ver>/`
   + 全部版本：libxml2 2.15.4-r0（固定 edge；已含 CVE-2025-8732 及 CVE-2026-0989/0990/0992/11979/1757、86137～86144 修复）
   + 全部版本：libxslt 1.1.45-r0（固定 edge；修复 CVE-2025-7424/9714/11731；stable 仍为 1.1.43-r4）
-  + 全部版本：busybox 1.38.0-r10（修复 CVE-2026-38753）
+  + 全部版本：busybox 1.38.0-r13（修复 CVE-2026-38753、CVE-2025-60876、CVE-2026-124747、CVE-2026-38755）
   + 5.4 / 5.6：回移 CVE-2019-11043（FPM `path_info` 下溢 RCE）与 CVE-2026-109618/109619（bailout 状态损坏）；后者同时强制禁用 session upload progress 回调，与上游修复一致
   + 7.4：`048-fix-ghsa-4w77-75f9-2c8w.patch`（`php -S` content-type UAF）
   + 5.4 / 5.6：`030-fix-php2shell-upload-progress-crash-with-max-parts.patch`，修复 `max_multipart_body_parts` 与上传进度组合导致的崩溃

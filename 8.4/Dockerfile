@@ -21,7 +21,7 @@ RUN echo 'https://dl-cdn.alpinelinux.org/alpine/edge/main' >> /etc/apk/repositor
 
 # check-apk.sh 结论：musl/musl-utils/zlib/libcrypto3/libssl3 在 3.25 基础镜像中已是
 # stable 最新版（或基础镜像未装、apk add 会取 stable 最新版），无需 pin。
-# busybox：基础镜像 3.25.1 自带 1.38.0-r9，stable 已出 r10（修复 CVE-2026-38753），需显式 pin。
+# busybox：基础镜像 3.25.1 自带 1.38.0-r9，stable 已出 r13（修复 CVE-2026-38753 / 2025-60876 / 2026-124747 / 2026-38755），需显式 pin。
 # libxml2：stable 2.13.9-r5 未修 CVE-2025-8732，固定到 edge 的 2.15.4-r0。
 # libxslt：stable 1.1.43-r4 有 CVE-2025-7424 等，固定到 edge 的 1.1.45-r0；
 #   1.1.45 依赖 libxml2 2.15 的 so:libxml2.so.16，因此两者同时从 edge 固定。
@@ -32,7 +32,7 @@ RUN --mount=type=cache,id=apk-cache,target=/apk-cache \
     apk add --allow-untrusted --cache-dir /apk-cache \
 	libxml2=~2.15.4-r0 \
 	libxslt=~1.1.45-r0 \
-	busybox=~1.38.0-r10 \
+	busybox=~1.38.0-r13 \
 	curl=~8.24.0-r0 \
 	;
 
